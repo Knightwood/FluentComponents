@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import com.konyaco.fluent.FluentTheme
 import com.konyaco.fluent.LocalContentColor
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.blur.blurEffect
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
 
@@ -44,7 +45,8 @@ fun Mica(modifier: Modifier, content: @Composable () -> Unit) {
 fun Mica(
     background: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
+    micaStyle: Material = MaterialDefaults.mica(),
+    content: @Composable () -> Unit,
 ) {
     Box(
         modifier = modifier,
@@ -57,7 +59,15 @@ fun Mica(
         ) {
             background()
         }
-        Box(modifier = Modifier.fillMaxSize().hazeEffect(state = hazeState, style = MaterialDefaults.mica().style)) {
+        Box(
+            modifier = Modifier.fillMaxSize().hazeEffect(
+                state = hazeState
+            ) {
+                blurEffect {
+                    this.style = micaStyle.style
+                }
+            }
+        ) {
             CompositionLocalProvider(
                 LocalContentColor provides FluentTheme.colors.text.text.primary
             ) {

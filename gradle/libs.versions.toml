@@ -24,7 +24,11 @@ compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-previ
 kotlinx-coroutinesSwing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlinx-coroutines" }
 
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
+
 haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
+haze-v2 = { module = "dev.chrisbanes.haze:haze", version = "2.0.0-alpha03" }
+haze-blur-v2 = { module = "dev.chrisbanes.haze:haze-blur", version = "2.0.0-alpha03" }
+
 window-styler = { module = "com.mayakapps.compose:window-styler", version.ref = "windowStyler" }
 
 [plugins]

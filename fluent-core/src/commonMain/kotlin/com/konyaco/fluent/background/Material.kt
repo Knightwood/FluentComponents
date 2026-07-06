@@ -17,8 +17,10 @@ import androidx.compose.ui.unit.dp
 import com.konyaco.fluent.ExperimentalFluentApi
 import com.konyaco.fluent.FluentTheme
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.blur.HazeBlurDefaults.style
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.HazeColorEffect
+import dev.chrisbanes.haze.blur.blurEffect
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
 import kotlin.jvm.JvmInline
@@ -51,7 +53,11 @@ fun MaterialContainerScope.Material(
 ) {
     Layer(
         modifier = modifier.materialOverlay(material = material, enabled = enabled),
-        color = if (enabled()) Color.Transparent else material.style.tints.first().color,
+        color = if (enabled()) {
+            Color.Transparent
+        } else {
+            (material.style.colorEffects.first() as? HazeColorEffect.TintColor )?.color ?: material.style.backgroundColor
+        },
         border = border,
         backgroundSizing = BackgroundSizing.InnerBorderEdge
     ) {
@@ -96,8 +102,11 @@ private class MaterialContainerScopeImpl(boxScope: BoxScope) : MaterialContainer
             !enabled() -> this
             else -> hazeEffect(
                 state = hazeState,
-                style = material.style
-            )
+            ){
+                blurEffect{
+                    style = material.style
+                }
+            }
         }
     }
 }
@@ -184,7 +193,7 @@ interface MaterialContainerScope : BoxScope {
 
 @JvmInline
 @Immutable
-value class Material(val style: HazeStyle)
+value class Material(val style: HazeBlurStyle)
 
 /**
  * Provides default [Material] configurations for common scenarios.
@@ -478,21 +487,21 @@ object MaterialDefaults {
         darkTintOpacity: Float,
         darkLuminosityOpacity: Float,
     ): Material = Material(
-        HazeStyle(
+        HazeBlurStyle(
             blurRadius = blurRadius,
             noiseFactor = noiseFactor,
             backgroundColor = backgroundColor,
-            tints = listOf(
-                HazeTint(
+            colorEffects = listOf(
+                HazeColorEffect.TintColor(
                     color = containerColor.copy(if (isDark) darkTintOpacity else lightTintOpacity),
                     blendMode = BlendMode.Hardlight,
                 ),
-                HazeTint(
+                HazeColorEffect.TintColor(
                     color = containerColor.copy(if (isDark) darkLuminosityOpacity else lightLuminosityOpacity),
                     blendMode = BlendMode.Luminosity,
                 )
             ),
-            fallbackTint = HazeTint(fallbackColor),
+            fallbackColorEffect = HazeColorEffect.TintColor(fallbackColor),
         )
     )
 
