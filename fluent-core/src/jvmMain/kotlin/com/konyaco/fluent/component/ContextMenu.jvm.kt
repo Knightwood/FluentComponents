@@ -196,8 +196,8 @@ internal object FluentTextContextMenu : TextContextMenu {
                 textManager.cut?.let {
                     FluentContextMenuItem(
                         label = localization.cut,
-                        enabled = true,
-                        onClick = it,
+                        enabled = it.enabled,
+                        onClick = it.execute,
                         icon = FontIconPrimitive.Cut,
                         keyData = KeyData(Key.X, isCtrlPressed = true)
                     )
@@ -205,8 +205,8 @@ internal object FluentTextContextMenu : TextContextMenu {
                 textManager.copy?.let {
                     FluentContextMenuItem(
                         label = localization.copy,
-                        enabled = true,
-                        onClick = it,
+                        enabled = it.enabled,
+                        onClick = it.execute,
                         icon = FontIconPrimitive.Copy,
                         keyData = KeyData(Key.C, isCtrlPressed = true)
                     )
@@ -214,8 +214,8 @@ internal object FluentTextContextMenu : TextContextMenu {
                 textManager.paste?.let {
                     FluentContextMenuItem(
                         label = localization.paste,
-                        enabled = true,
-                        onClick = it,
+                        enabled = it.enabled,
+                        onClick = it.execute,
                         icon = FontIconPrimitive.Paste,
                         keyData = KeyData(Key.V, isCtrlPressed = true)
                     )
@@ -223,8 +223,8 @@ internal object FluentTextContextMenu : TextContextMenu {
                 textManager.selectAll?.let {
                     FluentContextMenuItem(
                         label = localization.selectAll,
-                        enabled = true,
-                        onClick = it,
+                        enabled = it.enabled,
+                        onClick = it.execute,
                         keyData = KeyData(Key.A, isCtrlPressed = true),
                     )
                 },
@@ -257,7 +257,7 @@ class FluentContextMenuItem(
     val vector: ImageVector? = null,
     val keyData: KeyData? = null,
     val glyph: Char? = null,
-) : ContextMenuItem(label, onClick) {
+) : ContextMenuItem(label, enabled, onClick) {
     data class KeyData(
         val key: Key,
         // option key in macOS, otherwise alt key

@@ -1,12 +1,13 @@
 [versions]
 androidx-lifecycle = "2.11.0-beta01"
-composeMultiplatform = "1.10.3"
+composeMultiplatform = "1.11.1"
 junit = "4.13.2"
 kotlin = "2.2.10"
 kotlinx-coroutines = "1.10.1"
 material3 = "1.10.0-alpha05"
 kotlinx-datetime = "0.7.1"
 windowStyler = "0.3.2"
+haze = "1.7.2"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -23,7 +24,7 @@ compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-previ
 kotlinx-coroutinesSwing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlinx-coroutines" }
 
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
-haze = { module = "dev.chrisbanes.haze:haze", version = "1.7.2" }
+haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
 window-styler = { module = "com.mayakapps.compose:window-styler", version.ref = "windowStyler" }
 
 [plugins]

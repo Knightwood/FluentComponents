@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "com.konyaco.fluent"
-version = "0.0.1-dev.8"
+version = "0.0.1-dev.9"
 
 kotlin {
     jvm()
