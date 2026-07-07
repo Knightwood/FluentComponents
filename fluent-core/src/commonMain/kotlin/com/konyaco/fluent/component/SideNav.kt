@@ -2,6 +2,7 @@ package com.konyaco.fluent.component
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateDp
 import androidx.compose.animation.core.animateDpAsState
@@ -22,12 +23,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -85,7 +89,7 @@ fun SideNav(
         modifier = modifier,
         header = {
             SideNavHeaderArea(
-                modifier = Modifier.padding(end = 4.dp),
+                modifier = Modifier,
                 title = title,
                 backButton = {},
                 expandButton = {
@@ -393,17 +397,23 @@ fun SideNavItem(
                                 )
                             }
                             if (expand) {
-                                Row(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .wrapContentWidth(Alignment.Start)
-                                        .padding(start = 16.dp, end = 12.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(
-                                        space = 8.dp,
-                                        alignment = Alignment.CenterHorizontally
-                                    ),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    content = text
+                                //外层套一个Box，防止因为显示Text导致icon因为对齐线发生变化而跳动
+                                Box(
+                                    modifier = Modifier.fillMaxHeight().weight(1f),
+                                    contentAlignment = Alignment.CenterStart,
+                                    content = {
+                                        Row(
+                                            modifier = Modifier
+                                                .wrapContentWidth(Alignment.Start)
+                                                .padding(start = 16.dp, end = 12.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(
+                                                space = 8.dp,
+                                                alignment = Alignment.CenterHorizontally
+                                            ),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            content = text
+                                        )
+                                    }
                                 )
                                 if (badge != null) {
                                     Box(
@@ -596,7 +606,7 @@ fun SideNavHeaderArea(
         }
 
         else -> {
-            Column(modifier = modifier) {
+            Column(modifier = modifier.fillMaxWidth()) {
                 backButton()
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -604,11 +614,13 @@ fun SideNavHeaderArea(
                 ) {
                     expandButton()
                     if (expand) {
-                        CompositionLocalProvider(
-                            value = LocalTextStyle provides titleStyle,
-                            content = title
-                        )
-                        Spacer(modifier = Modifier.width(16.dp))
+                        Row(modifier = Modifier.weight(1f)) {
+                            CompositionLocalProvider(
+                                value = LocalTextStyle provides titleStyle,
+                                content = title
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(4.dp))
                     }
                 }
             }
