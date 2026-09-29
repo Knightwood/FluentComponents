@@ -1,5 +1,6 @@
 package com.konyaco.fluent.component
 
+import java.time.LocalDate
 import java.util.Calendar
 import java.util.Locale
 
@@ -22,4 +23,9 @@ internal actual fun getLocalFirstDayOfWeek(): Int {
     val locale = Locale.getDefault()
     val calendar = Calendar.getInstance(locale)
     return calendar.firstDayOfWeek
+}
+
+
+fun (CalendarDatePickerState.Day).toJavaLocalDate(): LocalDate {
+    return LocalDate.of(year, monthValue + 1, day)
 }
