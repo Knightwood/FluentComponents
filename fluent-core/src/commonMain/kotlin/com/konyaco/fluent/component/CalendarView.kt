@@ -822,3 +822,8 @@ expect internal fun getLocalMonthNames(): List<String>
  * Sunday(1), Monday(2), ..., Saturday(7)
  */
 expect internal fun getLocalFirstDayOfWeek(): Int
+
+
+fun (CalendarDatePickerState.Day).toLocalDate():  LocalDate {
+    return LocalDate(year, monthValue + 1, day)
+}

@@ -209,7 +209,8 @@ data class Material(
     ),
 ) {
 
-    val style: HazeBlurStyle = HazeBlurStyle {
+    val style: HazeBlurStyle by lazy {
+        HazeBlurStyle {
             blurRadius(blurRadius)
             noiseFactor(noiseFactor)
             backgroundColor(backgroundColor)
@@ -218,6 +219,7 @@ data class Material(
             )
             fallbackColorEffect(HazeColorEffect.tint(fallbackColor))
         }
+    }
 
 
     class Tint(
