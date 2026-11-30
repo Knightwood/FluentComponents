@@ -2,7 +2,6 @@ package com.konyaco.fluent.component
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateDp
 import androidx.compose.animation.core.animateDpAsState
@@ -15,6 +14,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,15 +23,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -188,18 +185,14 @@ fun SideNav(
                 }
             }
             val scrollState = rememberScrollState()
-            ScrollbarContainer(
-                adapter = rememberScrollbarAdapter(scrollState),
-                modifier = Modifier.weight(1f),
-                content = {
-                    Column(
-                        content = { content() },
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .verticalScroll(scrollState)
-                            .padding(bottom = 8.dp)
-                    )
-                }
+            Column(
+                content = { content() },
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .scrollbar(state = scrollState, orientation = Orientation.Vertical)
+                    .verticalScroll(scrollState)
+                    .padding(bottom = 8.dp)
             )
             footer?.let {
                 // Divider

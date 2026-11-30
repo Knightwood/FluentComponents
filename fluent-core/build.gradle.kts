@@ -1,4 +1,6 @@
 import com.vanniktech.maven.publish.KotlinMultiplatform
+import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
+import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSetTree
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -12,6 +14,39 @@ version = "0.0.1-dev.10"
 
 kotlin {
     jvm()
+
+    applyDefaultHierarchyTemplate {
+        sourceSetTrees(KotlinSourceSetTree.main, KotlinSourceSetTree.test)
+
+        common {
+            group("jvm") {
+                withJvm()
+            }
+
+            group("skiko") {
+                withJvm()
+                group("native")
+                group("web")
+            }
+
+            group("jvmCommon") {
+                group("jvm")
+                group("android")
+            }
+
+            group("desktop") {
+                group("macos")
+                group("mingw")
+                group("linux")
+                group("jvm")
+            }
+
+            group("android") {
+                withCompilations { it.platformType == KotlinPlatformType.androidJvm }
+            }
+        }
+
+    }
     sourceSets {
         commonMain.dependencies {
             implementation(libs.compose.runtime)
@@ -29,8 +64,5 @@ kotlin {
             implementation(project(":fluent-icons-core"))
         }
         jvmMain {}
-        commonTest.dependencies {
-            implementation(libs.kotlin.test)
-        }
     }
 }

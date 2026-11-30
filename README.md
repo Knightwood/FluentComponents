@@ -8,6 +8,9 @@ master分支发布稳定版，master分支第一个稳定版本 0.0.1-dev.8
 每次更新compose版本都需建立新的开发分支，并在开发分支上修复更新带来的问题，发布开发版，版本带dev后缀，
 稳定之后合并进master产生稳定版本，新的稳定版本将从0.0.2开始递增，不带dev后缀
 
+## 2026-11-27
+将原库中dev分支 2d25a051 复制到compose1.12分支 85acd995 de下一个提交节点
+并适配了compose1.12版本、升级haze到2.1
 
 
 This is a Kotlin Multiplatform project targeting Desktop (JVM).

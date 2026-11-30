@@ -1,13 +1,11 @@
 [versions]
 androidx-lifecycle = "2.11.0-beta01"
-composeMultiplatform = "1.12.0-beta01"
+composeMultiplatform = "1.12.2"
 junit = "4.13.2"
-kotlin = "2.2.10"
-kotlinx-coroutines = "1.10.1"
+kotlin = "2.4.21"
+kotlinx-coroutines = "1.11.0"
 material3 = "1.12.0-alpha03"
 kotlinx-datetime = "0.7.1"
-windowStyler = "0.3.2"
-haze = "1.7.2"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -25,11 +23,10 @@ kotlinx-coroutinesSwing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-s
 
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 
-haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
-haze-v2 = { module = "dev.chrisbanes.haze:haze", version = "2.0.0-alpha03" }
-haze-blur-v2 = { module = "dev.chrisbanes.haze:haze-blur", version = "2.0.0-alpha03" }
+haze = { module = "dev.chrisbanes.haze:haze", version = "1.7.2" }
+haze-v2 = { module = "dev.chrisbanes.haze:haze", version = "2.1.0" }
+haze-blur-v2 = { module = "dev.chrisbanes.haze:haze-blur", version = "2.1.0" }
 
-window-styler = { module = "com.mayakapps.compose:window-styler", version.ref = "windowStyler" }
 
 [plugins]
 composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }

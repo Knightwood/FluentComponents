@@ -9,6 +9,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.BlendMode.Companion
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
@@ -16,12 +17,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.konyaco.fluent.ExperimentalFluentApi
 import com.konyaco.fluent.FluentTheme
+import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.HazeBlurDefaults.style
+import dev.chrisbanes.haze.blur.HazeBlurDefaults
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.HazeColorEffect
-import dev.chrisbanes.haze.blur.blurEffect
-import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
 import kotlin.jvm.JvmInline
 
@@ -49,15 +50,11 @@ fun MaterialContainerScope.Material(
     modifier: Modifier = Modifier,
     enabled: () -> Boolean = { supportMaterial() },
     border: BorderStroke? = null,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     Layer(
         modifier = modifier.materialOverlay(material = material, enabled = enabled),
-        color = if (enabled()) {
-            Color.Transparent
-        } else {
-            (material.style.colorEffects.first() as? HazeColorEffect.TintColor )?.color ?: material.style.backgroundColor
-        },
+        color = if (enabled()) Color.Transparent else material.tints.first().color,
         border = border,
         backgroundSizing = BackgroundSizing.InnerBorderEdge
     ) {
@@ -80,7 +77,7 @@ fun MaterialContainerScope.Material(
 @Composable
 fun MaterialContainer(
     modifier: Modifier = Modifier,
-    content: @Composable MaterialContainerScope.() -> Unit
+    content: @Composable MaterialContainerScope.() -> Unit,
 ) {
     Box(modifier) {
         val scope = remember(this) { MaterialContainerScopeImpl(this) }
@@ -100,13 +97,10 @@ private class MaterialContainerScopeImpl(boxScope: BoxScope) : MaterialContainer
     override fun Modifier.materialOverlay(material: Material, enabled: () -> Boolean): Modifier {
         return when {
             !enabled() -> this
-            else -> hazeEffect(
-                state = hazeState,
-            ){
-                blurEffect{
-                    style = material.style
-                }
-            }
+            else -> hazeBlur(
+                input = HazeInput.Sources(hazeState),
+                style = material.style
+            )
         }
     }
 }
@@ -162,7 +156,7 @@ interface MaterialContainerScope : BoxScope {
     fun Modifier.acrylicOverlay(
         tint: Color,
         shape: Shape,
-        enabled: () -> Boolean = { true }
+        enabled: () -> Boolean = { true },
     ): Modifier {
         return materialOverlay(
             material = MaterialDefaults.customAcrylic(tint),
@@ -186,14 +180,51 @@ interface MaterialContainerScope : BoxScope {
      */
     fun Modifier.materialOverlay(
         material: Material,
-        enabled: () -> Boolean = { true }
+        enabled: () -> Boolean = { true },
     ): Modifier
 
 }
 
-@JvmInline
 @Immutable
-value class Material(val style: HazeBlurStyle)
+data class Material(
+    val containerColor: Color,
+    val isDark: Boolean,
+    val fallbackColor: Color = containerColor,
+    val backgroundColor: Color = fallbackColor,
+    val blurRadius: Dp,
+    val noiseFactor: Float,
+    val lightTintOpacity: Float,
+    val lightLuminosityOpacity: Float,
+    val darkTintOpacity: Float,
+    val darkLuminosityOpacity: Float,
+    val tints: List<Tint> = listOf(
+        Material.Tint(
+            color = containerColor.copy(if (isDark) darkTintOpacity else lightTintOpacity),
+            blendMode = BlendMode.Hardlight,
+        ),
+        Material.Tint(
+            color = containerColor.copy(if (isDark) darkLuminosityOpacity else lightLuminosityOpacity),
+            blendMode = BlendMode.Luminosity,
+        ),
+    ),
+) {
+
+    val style: HazeBlurStyle = HazeBlurStyle {
+            blurRadius(blurRadius)
+            noiseFactor(noiseFactor)
+            backgroundColor(backgroundColor)
+            this.colorEffects(
+                tints.map { HazeColorEffect.tint(it.color, it.blendMode) }
+            )
+            fallbackColorEffect(HazeColorEffect.tint(fallbackColor))
+        }
+
+
+    class Tint(
+        val color: Color,
+        val blendMode: BlendMode = BlendMode.SrcOver,
+    )
+}
 
 /**
  * Provides default [Material] configurations for common scenarios.
@@ -265,7 +296,7 @@ object MaterialDefaults {
     fun accentAcrylicBase(
         tint: Color = FluentTheme.colors.background.accentAcrylic.base,
         fallback: Color = FluentTheme.colors.background.accentAcrylic.baseFallback,
-        isDark: Boolean = FluentTheme.colors.darkMode
+        isDark: Boolean = FluentTheme.colors.darkMode,
     ): Material = acrylicMaterial(
         containerColor = tint,
         fallbackColor = fallback,
@@ -292,7 +323,7 @@ object MaterialDefaults {
     fun accentAcrylicDefault(
         tint: Color = FluentTheme.colors.background.accentAcrylic.default,
         fallback: Color = FluentTheme.colors.background.accentAcrylic.defaultFallback,
-        isDark: Boolean = FluentTheme.colors.darkMode
+        isDark: Boolean = FluentTheme.colors.darkMode,
     ): Material = acrylicMaterial(
         containerColor = tint,
         fallbackColor = fallback,
@@ -487,22 +518,16 @@ object MaterialDefaults {
         darkTintOpacity: Float,
         darkLuminosityOpacity: Float,
     ): Material = Material(
-        HazeBlurStyle(
-            blurRadius = blurRadius,
-            noiseFactor = noiseFactor,
-            backgroundColor = backgroundColor,
-            colorEffects = listOf(
-                HazeColorEffect.TintColor(
-                    color = containerColor.copy(if (isDark) darkTintOpacity else lightTintOpacity),
-                    blendMode = BlendMode.Hardlight,
-                ),
-                HazeColorEffect.TintColor(
-                    color = containerColor.copy(if (isDark) darkLuminosityOpacity else lightLuminosityOpacity),
-                    blendMode = BlendMode.Luminosity,
-                )
-            ),
-            fallbackColorEffect = HazeColorEffect.TintColor(fallbackColor),
-        )
+        containerColor = containerColor,
+        isDark = isDark,
+        fallbackColor = fallbackColor,
+        backgroundColor = backgroundColor,
+        blurRadius = blurRadius,
+        noiseFactor = noiseFactor,
+        lightTintOpacity = lightTintOpacity,
+        lightLuminosityOpacity = lightLuminosityOpacity,
+        darkTintOpacity = darkTintOpacity,
+        darkLuminosityOpacity = darkLuminosityOpacity,
     )
 
     private fun Color(color: Int, alpha: Float): Color {

@@ -11,7 +11,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import com.konyaco.fluent.PlatformCompositionLocalProvider
 import com.konyaco.fluent.background.MaterialContainer
 import com.konyaco.fluent.background.MaterialContainerScope
 import com.konyaco.fluent.background.Material

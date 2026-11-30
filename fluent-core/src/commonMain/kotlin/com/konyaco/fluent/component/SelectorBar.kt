@@ -146,7 +146,7 @@ object SelectorBarDefaults {
         pressed = pressed,
         disabled = disabled
     )
-
+    
     /**
      * Creates a [SelectorBarItemColorScheme] with specified colors for different states of a selected item.
      *

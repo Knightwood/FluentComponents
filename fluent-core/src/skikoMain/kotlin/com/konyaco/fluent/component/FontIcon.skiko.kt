@@ -26,7 +26,7 @@ internal actual fun ProvideFontIcon(content: @Composable () -> Unit) {
     LaunchedEffect(fontFamilyResolver) {
         val fontName = "Segoe Fluent Icons"
         val fontFamily = FontFamily(fontName)
-        fontIconFamily = kotlin.runCatching {
+        fontIconFamily = runCatching {
             val result = fontFamilyResolver.resolve(fontFamily).value as FontLoadResult
             if (result.typeface == null || result.typeface?.familyName != fontName) {
                 null
